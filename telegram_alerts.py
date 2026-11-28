@@ -26,7 +26,19 @@ except ImportError:
     UPTIME_THRESHOLD = 80.0
     ALERT_COOLDOWN_MINUTES = 15
 
-ALERT_HISTORY_FILE = "/var/www/html/alert_history.json"
+def _get_web_dir():
+    custom = os.environ.get("WEB_ROOT")
+    if custom:
+        os.makedirs(custom, exist_ok=True)
+        return custom
+    if os.path.exists("/var/www/html") and os.access("/var/www/html", os.W_OK):
+        return "/var/www/html"
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    os.makedirs(fallback, exist_ok=True)
+    return fallback
+
+WEB_DIR = _get_web_dir()
+ALERT_HISTORY_FILE = os.path.join(WEB_DIR, "alert_history.json")
 
 EMOJI_DOWN = "🔴"
 EMOJI_UP = "🟢"
@@ -87,7 +99,7 @@ async def _send_message_async(message):
 
 
 # IOC History Management
-IOC_HISTORY_FILE = '/var/www/html/ioc_history.json'
+IOC_HISTORY_FILE = os.path.join(WEB_DIR, 'ioc_history.json')
 
 def load_ioc_history():
     """Load previously reported IOCs"""

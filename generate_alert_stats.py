@@ -1,9 +1,22 @@
+import os
 import json
 from datetime import datetime, timedelta
 from collections import Counter
 
-ALERT_HISTORY_FILE = "/var/www/html/alert_history.json"
-ALERT_STATS_HTML = "/var/www/html/alert_statistics.html"
+def _get_web_dir():
+    custom = os.environ.get("WEB_ROOT")
+    if custom:
+        os.makedirs(custom, exist_ok=True)
+        return custom
+    if os.path.exists("/var/www/html") and os.access("/var/www/html", os.W_OK):
+        return "/var/www/html"
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    os.makedirs(fallback, exist_ok=True)
+    return fallback
+
+WEB_DIR = _get_web_dir()
+ALERT_HISTORY_FILE = os.path.join(WEB_DIR, "alert_history.json")
+ALERT_STATS_HTML = os.path.join(WEB_DIR, "alert_statistics.html")
 
 def load_alert_history():
     try:

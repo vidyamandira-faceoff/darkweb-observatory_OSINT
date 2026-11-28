@@ -1,19 +1,30 @@
 #!/usr/bin/python3
-import cgitb
 import sys
+import os
 import json
 import datetime
 import re
 from datetime import datetime as dt
 
-# Enable debug reporting (prints to stderr, won't break JSON)
-cgitb.enable(format="text")
+try:
+    import cgitb
+    cgitb.enable(format="text")
+except ImportError:
+    pass
 
-# REQUIRED: Tell the browser we are sending JSON
-print("Content-Type: application/json\n")
+def _get_web_dir():
+    custom = os.environ.get("WEB_ROOT")
+    if custom:
+        os.makedirs(custom, exist_ok=True)
+        return custom
+    if os.path.exists("/var/www/html") and os.access("/var/www/html", os.W_OK):
+        return "/var/www/html"
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    os.makedirs(fallback, exist_ok=True)
+    return fallback
 
-# Configuration
-OUTPUT_FILE = "/var/www/html/news_feed.json"
+WEB_DIR = _get_web_dir()
+OUTPUT_FILE = os.path.join(WEB_DIR, "news_feed.json")
 NEWS_SOURCES = [
     {'name': 'The Hacker News', 'url': 'https://feeds.feedburner.com/TheHackersNews', 'category': 'General'},
     {'name': 'Krebs on Security', 'url': 'https://krebsonsecurity.com/feed/', 'category': 'Investigation'},
@@ -27,17 +38,15 @@ def clean_html(text):
     text = re.sub(r'<[^>]+>', '', text)
     return re.sub(r'\s+', ' ', text).strip()
 
-try:
-    # Capture standard output to prevent print() from breaking JSON
-    from io import StringIO
-    original_stdout = sys.stdout
-    sys.stdout = sys.stderr
+def fetch_news():
+    """Fetch cybersecurity news from configured RSS feeds"""
+    try:
+        import feedparser
+    except ImportError:
+        print("[!] feedparser not installed", file=sys.stderr)
+        return False
 
-    import feedparser
-    
     all_articles = []
-    
-    # FETCH NEWS
     for source in NEWS_SOURCES:
         try:
             feed = feedparser.parse(source['url'])
@@ -55,20 +64,22 @@ try:
         except Exception as e:
             continue
 
-    # SAVE JSON
     output = {
+        'last_updated': datetime.datetime.now().isoformat(),
         'generated': datetime.datetime.now().isoformat(),
         'total_articles': len(all_articles),
         'articles': all_articles
     }
     
-    with open(OUTPUT_FILE, 'w') as f:
-        json.dump(output, f, indent=2)
-        
-    # RESTORE OUTPUT AND PRINT SUCCESS
-    sys.stdout = original_stdout
-    print(json.dumps({"success": True, "message": f"Refreshed {len(all_articles)} articles"}))
+    try:
+        with open(OUTPUT_FILE, 'w') as f:
+            json.dump(output, f, indent=2)
+        return True
+    except Exception as e:
+        print(f"[!] Error saving news feed: {e}", file=sys.stderr)
+        return False
 
-except Exception as e:
-    sys.stdout = sys.__stdout__
-    print(json.dumps({"success": False, "error": str(e)}))
+if __name__ == "__main__":
+    print("Content-Type: application/json\n")
+    success = fetch_news()
+    print(json.dumps({"success": success, "message": "News feed updated" if success else "Failed to update"}))

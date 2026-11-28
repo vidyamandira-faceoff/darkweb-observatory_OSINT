@@ -3,9 +3,21 @@ import os
 import datetime
 
 # Configuration
-UPTIME_HISTORY_FILE = "/var/www/html/uptime_history.json"
-CHANGE_HISTORY_FILE = "/var/www/html/change_history.json"
-OUTPUT_HTML = "/var/www/html/historical_trends.html"
+def _get_web_dir():
+    custom = os.environ.get("WEB_ROOT")
+    if custom:
+        os.makedirs(custom, exist_ok=True)
+        return custom
+    if os.path.exists("/var/www/html") and os.access("/var/www/html", os.W_OK):
+        return "/var/www/html"
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    os.makedirs(fallback, exist_ok=True)
+    return fallback
+
+WEB_DIR = _get_web_dir()
+UPTIME_HISTORY_FILE = os.path.join(WEB_DIR, "uptime_history.json")
+CHANGE_HISTORY_FILE = os.path.join(WEB_DIR, "change_history.json")
+OUTPUT_HTML = os.path.join(WEB_DIR, "historical_trends.html")
 
 def load_json(filepath):
     if not os.path.exists(filepath): return {}

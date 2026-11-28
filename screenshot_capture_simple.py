@@ -304,7 +304,7 @@ def capture_all_screenshots(targets):
 if __name__ == "__main__":
     # Load targets from advanced_scanner.py
     import sys
-    sys.path.insert(0, '/home/osint_lab/dark-monitor')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from advanced_scanner import TARGETS
     
     capture_all_screenshots(TARGETS)
