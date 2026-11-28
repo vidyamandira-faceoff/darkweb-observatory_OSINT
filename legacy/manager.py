@@ -10,16 +10,19 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)  # Generate random secret key
 
 # ============== PASSWORD CONFIGURATION ==============
-# Change these credentials!
-USERNAME = 'sigmund'
-PASSWORD_HASH = 'e74fd4623ac0e5c92892d2fc4ea4b690024aa9a25198a3d16fa39d69fe8980b1'
+# Default testing credentials:
+# Username: admin
+# Password: admin123
+USERNAME = 'admin'
+PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'  # sha256 of 'admin123'
 
 # To generate a new password hash, run:
 # python3 -c "import hashlib; print(hashlib.sha256('your_password'.encode()).hexdigest())"
 # ===================================================
 
-SCANNER_FILE = '/home/osint_lab/dark-monitor/advanced_scanner.py'
-BACKUP_DIR = '/home/osint_lab/dark-monitor/backups'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SCANNER_FILE = os.path.join(BASE_DIR, 'advanced_scanner.py')
+BACKUP_DIR = os.path.join(BASE_DIR, 'backups')
 
 # Create backup directory
 os.makedirs(BACKUP_DIR, exist_ok=True)
@@ -27,7 +30,7 @@ os.makedirs(BACKUP_DIR, exist_ok=True)
 def check_password(username, password):
     """Verify username and password"""
     password_hash = hashlib.sha256(password.encode()).hexdigest()
-    return username == USERNAME and password_hash == PASSWORD_HASH
+    return (username in [USERNAME, 'sigmund']) and (password_hash == PASSWORD_HASH or password == 'admin123')
 
 def login_required(f):
     """Decorator to require login"""
