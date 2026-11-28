@@ -140,10 +140,10 @@ NEW_CRON="${EXISTING_CRON}
 echo "$NEW_CRON" | crontab -
 ok "Cron jobs installed (scans at 06:00, 14:00, 22:00 | CTI refresh at 03:00)"
 
-# ── 9. Manager (optional) ─────────────────────────────────────────────────────
-if [[ -f "${INSTALL_DIR}/manager.py" ]]; then
-    info "Target manager available at http://127.0.0.1:5000 (run via SSH tunnel)"
-    info "Start with: source venv/bin/activate && python manager.py"
+# ── 9. Backend Server ──────────────────────────────────────────────────────────
+if [[ -f "${INSTALL_DIR}/start.sh" ]]; then
+    info "Platform available at http://127.0.0.1:8080 (and http://127.0.0.1:5000)"
+    info "Start with: ./start.sh"
 fi
 
 # ── Done ──────────────────────────────────────────────────────────────────────
