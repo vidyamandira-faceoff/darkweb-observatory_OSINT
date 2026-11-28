@@ -7,6 +7,8 @@ venv/
 # Runtime data — may contain sensitive intel, never commit
 data/
 logs/
+web/
+targets.json
 config/targets.json
 config/remote_cache.json
 
@@ -31,3 +33,4 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+tor_data/
