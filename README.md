@@ -102,22 +102,20 @@ crontab -e
 0 3 * * *  /path/to/venv/bin/python /path/to/advanced_scanner.py --fetch-remote >> /path/to/logs/cron.log 2>&1
 ```
 
-## Target Manager
+## Quick Start (Run the Full Platform)
 
-`manager.py` is a Flask web UI for adding/removing targets without editing code.
+To launch the complete platform (starts Tor SOCKS5 proxy, activates environment, and launches the unified full-stack server):
 
 ```bash
-source venv/bin/activate
-python manager.py
-# Access via SSH tunnel: ssh -L 5000:127.0.0.1:5000 user@yourserver
-# Then open http://127.0.0.1:5000
+./start.sh
 ```
 
-Default credentials are set in `manager.py` — change them before use:
-```python
-USERNAME = 'your_username'
-# Generate hash: python3 -c "import hashlib; print(hashlib.sha256('yourpassword'.encode()).hexdigest())"
-PASSWORD_HASH = 'your_hash_here'
+Then open your browser at:
+**[http://127.0.0.1:5000](http://127.0.0.1:5000)** (or **http://localhost:5000**)
+
+To run on a custom port (such as 8080):
+```bash
+PORT=8080 ./start.sh
 ```
 
 ## CLI Flags
@@ -133,7 +131,7 @@ python advanced_scanner.py --fetch-remote # force refresh remote CTI feeds
 dark-onion-monitor/
 ├── advanced_scanner.py      # main scanner + dashboard generator
 ├── remote_targets.py        # remote CTI feed fetcher (alecmuffett + deepdarkCTI)
-├── manager.py               # Flask target manager UI
+├── server.py               # Unified REST API & Web Server (port 8080/5000)
 ├── news_feed_aggregator.py  # RSS news aggregator
 ├── threat_feed_aggregator.py# abuse.ch threat feed aggregator
 ├── generate_alert_stats.py  # alert statistics page generator
